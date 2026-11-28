@@ -1,58 +1,34 @@
-name: 编译言简纪要 IPA
-
-# 在 GitHub 免费 macOS 云主机上编译出未签名的 .ipa，供 AltStore 用个人 Apple ID 签名侧载。
-# 用法：把 meeting-scribe 整个目录作为仓库推送到 GitHub → Actions 页手动触发 → 下载构建产物 MeetingScribe.ipa。
+name: Build MeetingScribe IPA
 
 on:
-  workflow_dispatch:        # 手动触发
-  push:
-    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-14        # 公开仓库免费；Xcode 15+ 已预装
+    runs-on: macos-14
     steps:
-      - name: 检出代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 选择 Xcode
+      - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: 显示环境
-        run: xcodebuild -version && xcode-select -p
-
-      - name: 编译（Device 架构，跳过签名）
+      - name: Build unsigned IPA
         working-directory: ios/MeetingScribe
         run: |
           set -e
-          xcodebuild build \
-            -project MeetingScribe.xcodeproj \
-            -scheme MeetingScribe \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$PWD/build/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            PROVISIONING_PROFILE_SPECIFIER=""
+          xcodebuild build             -project MeetingScribe.xcodeproj             -scheme MeetingScribe             -configuration Release             -destination "generic/platform=iOS"             -derivedDataPath "$PWD/build/DerivedData"             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             PROVISIONING_PROFILE_SPECIFIER=""
           APP="$PWD/build/DerivedData/Build/Products/Release-iphoneos/MeetingScribe.app"
-          echo "APP=$APP"
-          test -d "$APP" || { echo "::error::编译产物缺失：$APP"; exit 1; }
+          test -d "$APP"
+          mkdir -p "$PWD/../Payload"
+          rm -rf "$PWD/../Payload/MeetingScribe.app"
+          cp -R "$APP" "$PWD/../Payload/MeetingScribe.app"
+          cd "$PWD/.."
+          rm -f MeetingScribe.ipa
+          zip -qry MeetingScribe.ipa Payload
 
-      - name: 打包为未签名 IPA
-        working-directory: ios/MeetingScribe
-        run: |
-          set -e
-          APP="$PWD/build/DerivedData/Build/Products/Release-iphoneos/MeetingScribe.app"
-          mkdir -p "$PWD/build/Payload"
-          cp -R "$APP" "$PWD/build/Payload/"
-          cd "$PWD/build"
-          zip -qry ../../MeetingScribe.ipa Payload
-          ls -lh ../../MeetingScribe.ipa
-
-      - name: 上传 IPA 构建产物
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: MeetingScribe-unsigned-ipa
-          path: MeetingScribe.ipa
-          retention-days: 30
+          path: ios/MeetingScribe.ipa
