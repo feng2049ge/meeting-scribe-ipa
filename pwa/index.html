@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d6efd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="言简纪要">
+<link rel="manifest" href="manifest.webmanifest">
+<title>言简纪要 · 录音转正式文档</title>
+<style>
+:root{
+  --brand:#0d6efd; --brand-dark:#084298; --brand-soft:#e7f1ff;
+  --ink:#1b2733; --ink-2:#5a6b7b; --ink-3:#8b9bab;
+  --bg:#f4f7fa; --card:#ffffff; --line:#e3e9ef;
+  --ok:#198754; --warn:#b45309; --danger:#c62828;
+  --shadow:0 4px 18px rgba(13,40,80,.07);
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-size:15px;line-height:1.6;overscroll-behavior-y:none}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.page{display:none;min-height:100vh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px);max-width:560px;margin:0 auto}
+.page.active{display:block}
+h1,h2,h3,h4{margin:0 0 10px;line-height:1.35}
+h1{font-size:24px;font-weight:700}
+h2{font-size:19px;font-weight:700}
+h3{font-size:16px;font-weight:650}
+p{margin:0 0 10px}
+.muted{color:var(--ink-2)}
+.small{font-size:12.5px;color:var(--ink-2)}
+.tiny{font-size:11px;color:var(--ink-3)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex:1;min-width:0}
+.wrap{flex-wrap:wrap}
+.spacer{height:8px}
+.hero{text-align:center;padding:26px 4px 12px}
+.hero .logo{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#0d6efd,#084298);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px;box-shadow:0 8px 22px rgba(13,110,253,.28)}
+.hero h1{margin-bottom:6px}
+.hero p{color:var(--ink-2);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;
+  font-weight:600;background:var(--brand);color:#fff;transition:.15s;user-select:none}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.block{width:100%}
+.btn.ghost{background:var(--brand-soft);color:var(--brand-dark)}
+.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:#fff0f0;color:var(--danger);border:1px solid #ffd7d7}
+.btn.sm{min-height:38px;padding:0 14px;font-size:13px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#f0f4f8;color:var(--ink-2);font-size:13px;border:1px solid transparent}
+.chip.on{background:var(--brand-soft);color:var(--brand-dark);border-color:#bcd7ff;font-weight:600}
+.purpose-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.purpose{border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;background:#fff;transition:.15s}
+.purpose.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(13,110,253,.12)}
+.purpose .ico{font-size:26px;line-height:1.2;margin-bottom:6px}
+.purpose .nm{font-size:13px;font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);display:flex;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);max-width:560px;margin:0 auto}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--ink-3);font-size:11px}
+.nav button.on{color:var(--brand)}
+.nav button .ni{font-size:21px;line-height:1.1}
+.rec-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 4px}
+.rec-btn{width:112px;height:112px;border-radius:50%;background:var(--brand);color:#fff;font-size:17px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(13,110,253,.3);transition:.2s}
+.rec-btn.recording{background:var(--danger);box-shadow:0 10px 30px rgba(198,40,40,.3);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.35)}50%{box-shadow:0 0 0 18px rgba(198,40,40,0)}}
+.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;letter-spacing:1px}
+.wave{height:44px;display:flex;align-items:flex-end;gap:3px;justify-content:center;width:100%;overflow:hidden}
+.wave i{display:block;width:4px;background:var(--brand);border-radius:3px;height:4px;transition:height .12s}
+.wave.idle i{background:#cdd9e5}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+input[type=text],input[type=url],input[type=password],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(13,110,253,.1)}
+textarea{resize:vertical;min-height:84px;line-height:1.6}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:none}
+.switch .sw{width:46px;height:27px;border-radius:999px;background:#d3dce5;position:relative;transition:.2s;flex:none}
+.switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch .sw.on{background:var(--brand)}
+.switch .sw.on::after{left:22px}
+.list-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-bottom:10px}
+.list-item .t{font-weight:650;margin-bottom:3px}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;background:#eef3f8;color:var(--ink-2)}
+.tag.ok{background:#e8f5ee;color:var(--ok)}
+.tag.warn{background:#fdf3e5;color:var(--warn)}
+.tag.brand{background:var(--brand-soft);color:var(--brand-dark)}
+.progress{height:7px;background:#e9eff5;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border:none}
+.step .dot{width:20px;height:20px;border-radius:50%;background:#e9eff5;color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;margin-top:2px}
+.step.done .dot{background:var(--ok);color:#fff}
+.step.active .dot{background:var(--brand);color:#fff}
+.step.fail .dot{background:var(--danger);color:#fff}
+.step .st{font-size:13.5px;font-weight:600}
+.step .sd{font-size:12px;color:var(--ink-2)}
+.result-body{white-space:pre-wrap;font-size:14px;line-height:1.75;background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:14px;max-height:46vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:60;background:rgba(27,39,51,.94);color:#fff;
+  padding:10px 18px;border-radius:10px;font-size:13px;max-width:88%;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.mask{position:fixed;inset:0;background:rgba(10,25,45,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:82vh;overflow:auto}
+.notice{background:#fff8e8;border:1px solid #ffe4a3;color:#7a5200;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.6}
+.notice.blue{background:var(--brand-soft);border-color:#c7dcff;color:#0b4da2}
+.notice.red{background:#fff0f0;border-color:#ffd0d0;color:#9b1c1c}
+code{background:#eef2f6;padding:1px 5px;border-radius:5px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.tabs{display:flex;gap:6px;background:#eaf0f6;padding:4px;border-radius:11px;margin-bottom:12px}
+.tabs button{flex:1;padding:8px;border-radius:8px;font-size:13px;color:var(--ink-2);font-weight:600}
+.tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.audio-bar{display:flex;align-items:center;gap:10px}
+.audio-bar audio{flex:1;width:100%;height:36px}
+@media (min-width:600px){.page{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+
+<!-- ① 权限引导 -->
+<section class="page active" id="pg-perm">
+  <div class="hero">
+    <div class="logo">简</div>
+    <h1>言简纪要</h1>
+    <p>录音 · 转写 · 去口语化 · 一键成正式文档</p>
+  </div>
+  <div class="card">
+    <h3>开始使用前，需要三项授权</h3>
+    <p class="small">本应用仅在您的设备上录音与存储；音频只在您主动点击"提交处理"后上传至您配置的智能体。</p>
+    <div class="spacer"></div>
+    <div class="switch"><div class="grow"><div style="font-weight:600">🎙 麦克风权限</div><div class="tiny">用于会议／调研／课堂现场录音</div></div><div class="sw" id="sw-mic"></div></div>
+    <div class="switch"><div class="grow"><div style="font-weight:600">💾 本地存储权限</div><div class="tiny">保存录音与文档到本机，离线可查</div></div><div class="sw" id="sw-store"></div></div>
+    <div class="switch"><div class="grow"><div style="font-weight:600">🤖 智能体连通</div><div class="tiny">连接 WorkBuddy 官方接口处理音频</div></div><div class="sw" id="sw-agent"></div></div>
+  </div>
+  <div class="notice blue" id="perm-tip">点击下方按钮逐项授权。iOS 中麦克风授权会在首次录音时由系统弹出，请点"允许"。</div>
+  <div class="spacer"></div>
+  <button class="btn block" id="btn-perm-all">请求麦克风权限</button>
+  <div class="spacer"></div>
+  <button class="btn line block" id="btn-perm-next">跳过引导，进入应用</button>
+</section>
+
+<!-- ② 用途选择 -->
+<section class="page" id="pg-purpose">
+  <h1>这次要整理成什么？</h1>
+  <p class="muted small">不同用途调用不同的正文模板与智能体处理指令</p>
+  <div class="spacer"></div>
+  <div class="purpose-grid" id="purpose-grid">
+    <div class="purpose on" data-purpose="meeting"><div class="ico">📝</div><div class="nm">会议纪要</div></div>
+    <div class="purpose" data-purpose="research"><div class="ico">🔍</div><div class="nm">调研记录</div></div>
+    <div class="purpose" data-purpose="course"><div class="ico">📚</div><div class="nm">课程学习</div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="card">
+    <div class="row between"><h3 style="margin:0">采用模板</h3><button class="btn sm ghost" id="btn-tmpl-change">更换</button></div>
+    <div class="spacer"></div>
+    <div id="purpose-tmpl-info" class="small muted"></div>
+  </div>
+  <div class="card">
+    <h3>处理选项</h3>
+    <div class="switch"><div class="grow"><div style="font-weight:600">去除口语冗余词</div><div class="tiny">嗯、啊、这个、就是、重复语句</div></div><div class="sw on" id="sw-filler"></div></div>
+    <div class="switch"><div class="grow"><div style="font-weight:600">纠正识别错误</div><div class="tiny">同音错字、专名、数字口径</div></div><div class="sw on" id="sw-correct"></div></div>
+    <div class="switch"><div class="grow"><div style="font-weight:600">保留原文对照</div><div class="tiny">附转写原文供核查，不写入正式正文</div></div><div class="sw" id="sw-raw"></div></div>
+  </div>
+  <button class="btn block" id="btn-go-record">开始录音</button>
+</section>
+
+<!-- ③ 录音 -->
+<section class="page" id="pg-record">
+  <div class="row between">
+    <div><h1 style="margin:0">录音</h1><div class="small muted" id="rec-purpose-label"></div></div>
+    <button class="btn sm line" id="btn-rec-back">返回</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="card">
+    <div class="rec-wrap">
+      <div class="timer" id="rec-timer">00:00</div>
+      <button class="rec-btn" id="btn-rec">开始录音</button>
+      <div class="wave idle" id="wave"></div>
+      <div class="tiny" id="rec-hint">点击开始 · 再次点击停止</div>
+    </div>
+  </div>
+  <div class="card" id="rec-preview-card" style="display:none">
+    <h3>刚录制的音频</h3>
+    <div class="audio-bar"><audio id="rec-audio" controls></audio></div>
+    <div class="spacer"></div>
+    <div class="row wrap">
+      <button class="btn grow" id="btn-submit">提交智能体处理</button>
+      <button class="btn line" id="btn-rerecord">重录</button>
+    </div>
+    <div class="tiny" style="margin-top:8px">提交后将音频上传至您配置的 WorkBuddy 智能体进行转写与正式化整理。</div>
+  </div>
+  <div class="notice">连续录音会生成多段音频，可分别提交处理，也可在"记录"页合并整理。</div>
+</section>
+
+<!-- ④ 处理进度 -->
+<section class="page" id="pg-process">
+  <h1>正在处理</h1>
+  <p class="muted small" id="proc-title">智能体正在转写并整理正式文档</p>
+  <div class="card">
+    <div class="progress"><i id="proc-bar" style="width:8%"></i></div>
+    <div class="spacer"></div>
+    <div id="proc-steps">
+      <div class="step" data-step="0"><div class="dot">1</div><div><div class="st">校验智能体连接</div><div class="sd">检查凭证与接口可用性</div></div></div>
+      <div class="step" data-step="1"><div class="dot">2</div><div><div class="st">创建云端任务</div><div class="sd">通过 WorkBuddy Open API 创建</div></div></div>
+      <div class="step" data-step="2"><div class="dot">3</div><div><div class="st">上传音频并下发处理指令</div><div class="sd">音频转写 · 去口语 · 纠错 · 套用模板</div></div></div>
+      <div class="step" data-step="3"><div class="dot">4</div><div><div class="st">生成正式文档</div><div class="sd">拉取任务产物并回显</div></div></div>
+    </div>
+  </div>
+  <div class="card" id="proc-log-card" style="display:none"><h3>处理日志</h3><div class="small" id="proc-log" style="white-space:pre-wrap"></div></div>
+  <div class="notice blue" id="proc-note">处理时长取决于音频长度，通常 1–10 分钟。可切到其他页面，完成后会保留记录。</div>
+  <div class="spacer"></div>
+  <button class="btn line block" id="btn-proc-cancel">取消并返回</button>
+</section>
+
+<!-- ⑤ 结果 -->
+<section class="page" id="pg-result">
+  <div class="row between"><h1 style="margin:0" id="res-title">整理结果</h1><span class="tag brand" id="res-purpose"></span></div>
+  <div class="spacer"></div>
+  <div class="card">
+    <div class="row between"><h3 style="margin:0">正式文档（可编辑）</h3><span class="tiny" id="res-time"></span></div>
+    <div class="spacer"></div>
+    <div class="result-body" id="res-body" contenteditable="true" spellcheck="false"></div>
+  </div>
+  <div class="row wrap">
+    <button class="btn grow" id="btn-res-copy">复制全文</button>
+    <button class="btn line" id="btn-res-md">导出 Markdown</button>
+    <button class="btn line" id="btn-res-txt">导出 TXT</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="card" id="res-raw-card" style="display:none">
+    <h3>转写原文（供核查）</h3>
+    <div class="result-body" id="res-raw"></div>
+  </div>
+  <div class="notice">正式文档已按所选模板整理。请核对姓名、职务、数字、时间等要素后再对外使用。</div>
+</section>
+
+<!-- ⑥ 记录列表 -->
+<section class="page" id="pg-list">
+  <div class="row between"><h1 style="margin:0">记录</h1><button class="btn sm line" id="btn-refresh">刷新</button></div>
+  <p class="muted small">全部录音与结果保存在本机</p>
+  <div class="spacer"></div>
+  <div id="rec-list"></div>
+</section>
+
+<!-- ⑦ 模板管理 -->
+<section class="page" id="pg-templates">
+  <h1>模板库</h1>
+  <p class="muted small">内置模板可动态更新；也可上传自己的模板并设为优先</p>
+  <div class="spacer"></div>
+  <div class="tabs"><button class="on" data-ttab="builtin">内置模板</button><button data-ttab="custom">我的模板</button></div>
+  <div id="tmpl-list"></div>
+  <div class="spacer"></div>
+  <button class="btn block ghost" id="btn-add-tmpl">＋ 上传／新建模板</button>
+  <div class="spacer"></div>
+  <div class="notice blue">“设为优先”后，该用途将默认使用您的模板，不再使用内置模板。模板以纯文本占位符形式编写，如 <code>[会议名称]</code>、<code>[议定事项]</code>。</div>
+</section>
+
+<!-- ⑧ 设置 -->
+<section class="page" id="pg-settings">
+  <h1>设置</h1>
+  <div class="spacer"></div>
+  <div class="card">
+    <h3>智能体连接 · WorkBuddy 官方接口</h3>
+    <div class="tiny" style="margin-bottom:10px">直连 www.workbuddy.cn Open API：OAuth 2.1 → 云端任务 → ACP 通道。client_secret 严禁填在手机端。</div>
+    <div class="field"><label>接入方式</label>
+      <select id="set-mode">
+        <option value="token">个人调试：直接填 access_token（推荐先用）</option>
+        <option value="oauth">OAuth 授权码 + 服务端换取 token</option>
+      </select>
+    </div>
+    <div class="field" id="field-token"><label>access_token</label><input type="password" id="set-token" placeholder=" eyJhbGciOi...（24 小时有效）"><div class="tiny" style="margin-top:4px">从 WorkBuddy 开放平台授权后获取；仅保存在本机。</div></div>
+    <div id="oauth-box" style="display:none">
+      <div class="field"><label>client_id</label><input type="text" id="set-clientid" placeholder=" app_7a3f2b..."></div>
+      <div class="field"><label>token 交换服务地址（您的服务端）</label><input type="url" id="set-proxy" placeholder=" https://your-server.com/wb/token"></div>
+      <div class="tiny">服务端保管 client_secret 并完成 /openapi/v2/token 换取，回传 access_token 给本 App。</div>
+    </div>
+    <div class="field"><label>API 域名（一般无需修改）</label><input type="url" id="set-api" value="https://www.workbuddy.cn"></div>
+    <button class="btn sm ghost" id="btn-test-conn">测试连接</button>
+    <div class="tiny" id="conn-result" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h3>处理偏好</h3>
+    <div class="field"><label>每次提交前确认音频</label>
+      <select id="set-confirm"><option value="1">是（推荐）</option><option value="0">否，录完直接提交</option></select></div>
+    <div class="field"><label>自动导出格式</label>
+      <select id="set-export"><option value="md">Markdown</option><option value="txt">TXT</option><option value="none">不自动导出</option></select></div>
+  </div>
+  <div class="card">
+    <h3>模板在线更新</h3>
+    <div class="tiny" style="margin-bottom:10px">内置模板可随版本更新；更新不会覆盖您上传的模板。</div>
+    <input type="url" id="set-tmpl-url" placeholder="模板清单 URL（可选，JSON）">
+    <div class="spacer"></div>
+    <button class="btn sm line" id="btn-update-tmpl">检查模板更新</button>
+  </div>
+  <div class="card">
+    <h3>数据与隐私</h3>
+    <div class="tiny">录音与结果仅存本机浏览器存储；卸载或清除站点数据会丢失。音频仅在提交时上传至您配置的智能体。</div>
+    <div class="spacer"></div>
+    <button class="btn sm danger" id="btn-clear">清除本机全部数据</button>
+  </div>
+  <div class="tiny" style="text-align:center;margin-top:8px">言简纪要 v1.0 · 兼容 PWA</div>
+</section>
+
+<nav class="nav" id="nav">
+  <button data-go="pg-purpose" class="on"><span class="ni">🎙</span>录音</button>
+  <button data-go="pg-list"><span class="ni">🗂</span>记录</button>
+  <button data-go="pg-templates"><span class="ni">📄</span>模板</button>
+  <button data-go="pg-settings"><span class="ni">⚙️</span>设置</button>
+</nav>
+
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
